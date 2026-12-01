@@ -2665,41 +2665,6 @@
 }
 </style>
 
-<style id="v6-21-preprobate-navigation-layout">
-/* Keep the third workflow beside the established call-flow controls without
-   letting the manual dial counter cover it. */
-@media (min-width: 901px) {
-  .left-panel #preProbateMode {
-    position: fixed !important;
-    left: calc(50vw - 440px) !important;
-    right: auto !important;
-    top: 132px !important;
-    width: 130px !important;
-    height: 52px !important;
-    margin: 0 !important;
-    padding: 5px 6px !important;
-    font-size: 11px !important;
-    line-height: 1.15 !important;
-    z-index: 1001 !important;
-  }
-  .left-panel .counter-panel { top: 202px !important; }
-}
-@media (max-width: 900px) {
-  .left-panel #preProbateMode {
-    position: relative !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    width: 145px !important;
-    height: auto !important;
-    min-height: 44px !important;
-    margin: 6px auto !important;
-    font-size: 12px !important;
-    line-height: 1.15 !important;
-  }
-}
-</style>
-
 <style id="kb-article-reader-styles">
 /* Centered reading view for Knowledge Base articles */
 .kb-reader-overlay { position:fixed; inset:0; z-index:100000; display:none; align-items:center; justify-content:center; padding:24px; box-sizing:border-box; background:rgba(10,16,27,.88); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
@@ -2924,14 +2889,6 @@
             onclick="switchMode('probate')"
         >
             PROBATE
-        </button>
-
-        <button
-            id="preProbateMode"
-            class="mode-button"
-            onclick="switchMode('preprobate')"
-        >
-            FORECLOSURE / PRE-PROBATE
         </button>
 
         <div class="counter-panel">
@@ -4239,364 +4196,6 @@ const probateFlow = {
 
 
 /* ============================================================
-   FORECLOSURE / PRE-PROBATE FLOW — FIGJAM SOURCE
-   ============================================================ */
-
-const preProbateResponseInstruction = "Select the response shown in the call flow.";
-
-const preProbateFlow = {
-    opening: {
-        script: () => {
-            const i = getProbateInfo();
-            return `Hi, ${i.firstName},\n\n(wait)\n\nHey my name is {Caller Name}, I'm with SMH Oklahoma. I’m reaching out to you regarding the estate of ${i.deceasedName}. It’s my understanding you are one of the family members, is that correct?`;
-        },
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Not Interested", next: "notInterested" },
-            { text: "Yes - Correct Person", next: "correctPerson" },
-            { text: "No - Wrong Person", next: "wrongPerson" },
-            { text: "Voicemail / No answer", next: "voicemail" }
-        ]
-    },
-
-    notInterested: {
-        script: "I’m sorry, you’re not interested in what exactly? I haven’t told you why I called.\n\nAwesome! My company assists a lot of families here in town with foreclosures and probates when they’re needing to sell. We wanted to check to see what your plans are for the home and the foreclosure?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Handled / Covered, Not Interested", next: "handled" },
-            { text: "Unsure", next: "unsure" },
-            { text: "Need to sell / will be for sale", next: "needToSell" },
-            { text: "We’re not selling.", next: "notSelling" },
-            { text: "Not a good time to talk.", next: "notGoodTime" }
-        ]
-    },
-
-    wrongPerson: {
-        script: () => {
-            const i = getProbateInfo();
-            return `Oh I apologize, I’m looking for ${i.firstName} regarding ${i.deceasedName} do you know them or do I have the wrong number?`;
-        },
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes, I know them", next: "thirdParty" },
-            { text: "Wrong Number / Don’t know them", next: "wrongNumber" }
-        ]
-    },
-
-    thirdParty: {
-        script: "Are you also a good person to discuss details regarding the estate?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "correctPerson" },
-            { text: "No", next: "thirdPartyNo" }
-        ]
-    },
-
-    thirdPartyNo: {
-        script: "Try to get contact info for who were looking for and end call",
-        instruction: "",
-        buttons: []
-    },
-
-    wrongNumber: {
-        script: "I apologize for the inconvenience. Thank you for your time.",
-        instruction: "",
-        buttons: []
-    },
-
-    voicemail: {
-        script: () => {
-            const i = getProbateInfo();
-            return `Hey ${i.firstName}, this is {Caller Name} with SMH Oklahoma. I’m reaching out to you regarding the estate of ${i.deceasedName}. Could you please give me a call back when you have a moment? Thank you`;
-        },
-        instruction: "",
-        buttons: []
-    },
-
-    correctPerson: {
-        script: "Awesome! My company assists a lot of families here in town with foreclosures and probates when they’re needing to sell. We wanted to check to see what your plans are for the home and the foreclosure?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Handled / Covered, Not Interested", next: "handled" },
-            { text: "Unsure", next: "unsure" },
-            { text: "Need to sell / will be for sale", next: "needToSell" },
-            { text: "We’re not selling.", next: "notSelling" },
-            { text: "Not a good time to talk.", next: "notGoodTime" }
-        ]
-    },
-
-    notSelling: {
-        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
-        instruction: "",
-        buttons: []
-    },
-
-    notGoodTime: {
-        script: "I completely understand. Before we hop off the call, when is a better time to reach you?\n\nAwesome, I’ll check back with you later &/ Thank you for your time, have a great day.",
-        instruction: "",
-        buttons: []
-    },
-
-    handled: {
-        script: "That’s great to hear. Just to be clear, you’re saying you already sold the property?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes -- It’s Sold", next: "soldClarify" },
-            { text: "No -- We’re not selling", next: "handledNotSelling" },
-            { text: "We already have a realtor", next: "realtor" },
-            { text: "We already have an attorney", next: "attorney" },
-            { text: "No -- other reason", next: "otherReason" }
-        ]
-    },
-
-    handledNotSelling: {
-        script: "Okay got it. I appreciate you taking my call today. I hope you have a wonderful day.",
-        instruction: "",
-        buttons: []
-    },
-
-    soldClarify: {
-        script: "Okay gotcha. Just to be clear, you’ve already signed a contract, or have you just received an offer?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "(Has a contract)", next: "hasContract" },
-            { text: "(received an offer)", next: "receivedOffer" }
-        ]
-    },
-
-    hasContract: {
-        script: "I’m so glad to hear you got it contracted for sale. Would it be okay if we checked back with you to make sure that sale goes through without issues?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "closingDate" },
-            { text: "No", next: "contractClose" }
-        ]
-    },
-
-    closingDate: {
-        script: "When is it supposed to be closing?\n\nAwesome. We’ll touch base with you around that time to make sure it all worked out. I appreciate your time today - Have a great day!",
-        instruction: "",
-        buttons: []
-    },
-
-    receivedOffer: {
-        script: "Okay got it. Would you be open to receiving another offer to make sure you’re getting the best price and terms?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "qualifying" },
-            { text: "No", next: "contractClose" }
-        ]
-    },
-
-    contractClose: {
-        script: "Okay understood. Well I appreciate your time and I hope you have a great rest of your day.",
-        instruction: "",
-        buttons: []
-    },
-
-    realtor: {
-        script: "Oh got it. We are a licensed real estate firm as well. Have you already hired them or are you still in the process of selecting a realtor?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "We’ve already hired them.", next: "realtorHired" },
-            { text: "We’re still deciding.", next: "realtorStillDeciding" }
-        ]
-    },
-
-    realtorHired: {
-        script: "Perfect, sounds like you’re in good hands. Thank you for your time today. I hope you have a great rest of your day.",
-        instruction: "",
-        buttons: []
-    },
-
-    realtorStillDeciding: {
-        script: "Perfect. We would certainly love the opportunity to represent you if you’re still interviewing agents. Would it be okay if our owner Zach reached out to you to see if we may be a good fit to serve your needs?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "realtorYes" },
-            { text: "No", next: "realtorNo" }
-        ]
-    },
-
-    realtorYes: {
-        script: "Awesome, what’s your availability look like the rest of the day?\n\nPerfect. I’m gonna pass along the details of our conversation to Zach and have him reach out. When we hop off the phone I’ll send you a text on his number. Is this the best number to reach out at?\n\nThank you so much for your time today. We will be in touch. Have a great day!",
-        instruction: "",
-        buttons: []
-    },
-
-    realtorNo: {
-        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
-        instruction: "",
-        buttons: []
-    },
-
-    attorney: {
-        script: "That’s great to hear. Just to be clear, we are not a law firm, we are a real estate firm. We help families with selling inheritance properties once the probate is finalized. We would like to make an offer on the property or to assist as your realtor if you’re planning to list the property. Do you already have a plan in place for the sale of the home?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "We’re not selling.", next: "attorneyNotSelling" },
-            { text: "No we don’t and we’re not ready.", next: "attorneyNotReady" },
-            { text: "Yes, I think we already have it sold.", next: "attorneySold" },
-            { text: "Oh, yes we are selling.", next: "attorneySelling" }
-        ]
-    },
-
-    attorneyNotSelling: {
-        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
-        instruction: "",
-        buttons: []
-    },
-
-    attorneyNotReady: {
-        script: "I completely understand. Probates are a ton of work, we get it, we work on them every day as well (haha, take a pause). If you don’t mind me asking, what all needs to happen in order for you to be ready to discuss the sale further?\n\nOkay great, and do you have an idea of the time-frame for that?\n\nOkay perfect. Well, we are very interested in the property. I’d like to keep in touch as things progress. Would it be okay if I reach back out in Blank days/weeks?\n\nOkay perfect. When we hop off the phone I’d like to send you a text with all of our information so that you have it. Is this the best number to text you at?\n\nGreat, I’ll get that sent over. Thank you so much for your time today, I’ll talk with you later.",
-        instruction: "",
-        buttons: []
-    },
-
-    attorneySold: {
-        script: "We would also be interested in making an offer. We make as-is cash investments in property. Could we also take a look and make an offer to make sure you’re getting the best deal available to you?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes, we’re interested or may be interested", next: "offerInterested" },
-            { text: "No", next: "offerNotToday" }
-        ]
-    },
-
-    attorneySelling: {
-        script: "We would also be interested in making an offer. We make as-is cash investments in property. Could we also take a look and make an offer to make sure you’re getting the best deal available to you?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes, we’re interested or may be interested", next: "offerInterested" },
-            { text: "No", next: "offerNotToday" }
-        ]
-    },
-
-    offerInterested: {
-        script: "Okay, perfect. I’ll pass along our call notes to our home specialist Zach and have him reach out to you. Is this the best number to reach you at and can we text you here?\n\nPerfect, when we hop off the call I’ll shoot you a text from his number with our information. When is the best time to reach you back today?\n\nAwesome. Thank you for your time today. We’ll be in touch.",
-        instruction: "",
-        buttons: []
-    },
-
-    offerNotToday: {
-        script: "Okay, I understand today may not be the best time. We would still be interested. Is there a better day this week where we could call to give you another offer?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "offerCallbackDay" },
-            { text: "No", next: "offerDeclined" }
-        ]
-    },
-
-    offerCallbackDay: {
-        script: "Awesome, what day works best to reach back out?",
-        instruction: "",
-        buttons: []
-    },
-
-    offerDeclined: {
-        script: "Okay, no worries. I appreciate your time today. I hope you have a great day.",
-        instruction: "",
-        buttons: []
-    },
-
-    otherReason: {
-        script: "Okay, got it. I understand today may not be the best time to discuss this. We would be interested in making an offer on the property in the future. Is there a better time I can reach out?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes", next: "otherReasonYes" },
-            { text: "No", next: "otherReasonNo" }
-        ]
-    },
-
-    otherReasonYes: {
-        script: "Awesome, is this the best number to reach you at and can we text you at this number?\n\nPerfect. I’m going to shoot you a text over with all of our information. I’ll talk with you soon!",
-        instruction: "",
-        buttons: []
-    },
-
-    otherReasonNo: {
-        script: "Okay, thank you for your time. I hope you have a great day.",
-        instruction: "",
-        buttons: []
-    },
-
-    needToSell: {
-        script: "Okay great. We would be very interested in taking a look at the property. Are you already accepting offers on the property?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "No, not yet", next: "needToSellNotReady" },
-            { text: "Yes I’m/we’re ready to accept/hear offers", next: "needToSellReady" }
-        ]
-    },
-
-    needToSellNotReady: {
-        script: "Okay gotcha. What all needs to happen in order for you to be ready to sell?\n\nOkay great, and do you have an idea of the time-frame for that?\n\nOkay perfect. Well, we are very interested in the property. I’d like to keep in touch as things progress. Would it be okay if we reach back out in Blank days/weeks?\n\nOkay perfect. I’ll pass along all of these notes to our home specialist Zach. When we hop off the phone I’d like to send you a text with all of our information so that you have it. Is this the best number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
-        instruction: "",
-        buttons: []
-    },
-
-    needToSellReady: {
-        script: "Okay great. Just so you’re aware our company both makes investments in properties and we are licensed realtors. We have a few options available to our clients and our home specialist Zach will be able to present those options to you. How can we go about seeing the property -- Is there a time today or tomorrow that works to meet?\n\nOkay great. I’ve got you scheduled with our home specialist Zach. He will be reaching out after our call to confirm the appointment and may have a few additional questions. Is this a good number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
-        instruction: "",
-        buttons: []
-    },
-
-    unsure: {
-        script: "I completely understand, there is a lot to figure out. If you don’t mind me asking, are you unsure because of how much needs done before you can sell or are you thinking about trying to save the property?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Wanting to save the property", next: "saveProperty" },
-            { text: "Unsure because of how much works needs to be done", next: "workNeeded" }
-        ]
-    },
-
-    saveProperty: {
-        script: "Okay I understand. I appreciate you talking with me. Just so you’re aware if you do decide to sell – Our company both makes investments in properties and we are licensed realtors. We even have a program where we partner with our clients and cover their repairs for on market sales to help them sell for more money. We have multiple options for whatever best serves our clients needs. Would it be okay if we keep in touch with you as things progress?\n\nOkay great. I’ll shoot you a text when we hop off the phone so that you have my information. Does 2-3 weeks work to check back in with you?\n\nGreat, I appreciate your time today. I hope you have a great rest of your day. I’ll talk with you later.",
-        instruction: "",
-        buttons: []
-    },
-
-    workNeeded: {
-        script: "I completely understand. Probates are a ton of work, we get it, we work on them every day. Just so you’re aware if you do decide to sell – Our company both makes investments in properties and we are licensed realtors. We have a few options available to our clients. We also facilitate estate sale and the whole probate process from start to finish. Do you have any interest in exploring our as is sales options to help handle some of this work load for you?",
-        instruction: preProbateResponseInstruction,
-        buttons: [
-            { text: "Yes, I’d be interested", next: "workNeededYes" },
-            { text: "No, not at this time", next: "workNeededNo" }
-        ]
-    },
-
-    workNeededYes: {
-        script: "Okay great. What I’m going to do is pass along our call notes to our home specialist Zach and have him reach out to you. What availability do you have for the rest of the day?\n\nPerfect, I’ll let him know. Also, just in case you guys miss each other what is generally the best time of day to reach you?\n\nPerfect, I’ll pass along our call notes and have our home specialist Zach reach out. Thank you for your time, I hope you have a great day.",
-        instruction: "",
-        buttons: []
-    },
-
-    workNeededNo: {
-        script: "Okay no worries. Would it be okay if I keep in touch with you as things progress?\n\nAwesome. I’ll shoot you a text when we hop off the phone so that you have my information. Does 2-3 weeks work to check back in with you?\n\nOkay great. Thank you so much for your time, I hope you have a great day. I’ll talk with you later.",
-        instruction: "",
-        buttons: []
-    },
-
-    qualifying: {
-        script: "Qualifying Questions / Set Appt",
-        instruction: "",
-        buttons: []
-    },
-
-    qualifyingQuestions: {
-        script: "Qualifying Questions / Set Appt",
-        instruction: "",
-        buttons: []
-    },
-
-    bookAppointment: {
-        script: "How can we go about seeing the property -- Is there a time today or tomorrow that works to meet?\n\nOkay great. I’ve got you scheduled with our home specialist Zach. He will be reaching out after our call to confirm the appointment and may have a few additional questions. Is this a good number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
-        instruction: "",
-        buttons: []
-    }
-};
-
-
-/* ============================================================
    APPLICATION STATE
    ============================================================ */
 
@@ -4887,9 +4486,9 @@ setInterval(rolloverCallStatsIfNeeded, 15000);
 
 function getActiveFlow() {
 
-    if (currentMode === "foreclosure") return foreclosureFlow;
-    if (currentMode === "probate") return probateFlow;
-    return preProbateFlow;
+    return currentMode === "foreclosure"
+        ? foreclosureFlow
+        : probateFlow;
 
 }
 
@@ -4921,13 +4520,6 @@ function switchMode(mode) {
         );
 
     document
-        .getElementById("preProbateMode")
-        .classList.toggle(
-            "active",
-            mode === "preprobate"
-        );
-
-    document
         .getElementById("foreclosureInfo")
         .style.display =
             mode === "foreclosure"
@@ -4937,7 +4529,7 @@ function switchMode(mode) {
     document
         .getElementById("probateInfo")
         .style.display =
-            mode === "probate" || mode === "preprobate"
+            mode === "probate"
                 ? "block"
                 : "none";
 
@@ -4946,9 +4538,7 @@ function switchMode(mode) {
         .textContent =
             mode === "foreclosure"
                 ? "Foreclosure Call Flow"
-                : mode === "probate"
-                    ? "Probate Call Flow"
-                    : "Foreclosure / Pre-Probate Call Flow";
+                : "Probate Call Flow";
 
     renderStep("opening");
 
@@ -5198,7 +4788,7 @@ function trackOpeningResponse(buttonText) {
             // through the + control on the manual call counter.
             callStats.foreclosure.voicemail++;
         }
-    } else if (currentMode === "probate") {
+    } else {
         if (text.includes("correct person")) callStats.probate.yes++;
         else if (text.includes("wrong person")) callStats.probate.no++;
         else if (text.includes("voicemail") || text.includes("no answer")) callStats.probate.voicemail++;
@@ -5397,6 +4987,9 @@ function incrementCounter() {
     }
 
     clickCount++;
+
+    // Capture the lead snapshot only for a successful + click.
+    recordLeadActivityAtCounterClick();
 
     if (isCallShiftActive()) {
         ensureCurrentStatsDate();
@@ -6297,23 +5890,8 @@ function renderKnowledgeBaseResults() {
  const input = document.getElementById("knowledgeBaseSearch");
  const results = document.getElementById("knowledgeBaseResults");
  if (!input || !results) return;
- const terms = input.value
-   .toLowerCase()
-   .trim()
-   .split(/\s+/)
-   .filter(Boolean);
- const matches = smhKnowledgeBaseEntries.filter(entry => {
-   if (!terms.length) return true;
-   const searchableText = [
-     entry.title,
-     entry.category,
-     entry.keywords,
-     entry.answer,
-     ...(Array.isArray(entry.followUps) ? entry.followUps : []),
-     ...(Array.isArray(entry.trainingNotes) ? entry.trainingNotes : [])
-   ].filter(Boolean).join(" ").toLowerCase();
-   return terms.every(term => searchableText.includes(term));
- });
+ const query = input.value.trim().toLowerCase();
+ const matches = smhKnowledgeBaseEntries.filter(entry => !query || (entry.title+" "+entry.category+" "+entry.keywords+" "+entry.answer).toLowerCase().includes(query));
  results.innerHTML = "";
  if (!matches.length) {
    results.innerHTML = '<div class="kb-empty">No matching entry yet. Try another keyword or ask your team to add an approved answer.</div>';
@@ -6354,13 +5932,10 @@ function initializeKnowledgeBase() {
  const input = document.getElementById("knowledgeBaseSearch");
  const clear = document.getElementById("knowledgeBaseClear");
  if (input && !input.dataset.kbInitialized) {
-   const updateKnowledgeBaseSearch = function(){
+   input.addEventListener("input", function(){
      renderKnowledgeBaseResults();
      armKnowledgeBaseAutoHome();
-   };
-   input.addEventListener("input", updateKnowledgeBaseSearch);
-   input.addEventListener("search", updateKnowledgeBaseSearch);
-   input.addEventListener("change", updateKnowledgeBaseSearch);
+   });
    input.dataset.kbInitialized = "true";
  }
  if (clear && input && !clear.dataset.kbInitialized) {
@@ -7286,6 +6861,7 @@ function updateSalesNumbersDisplay() {
     const fill = document.getElementById("salesNumbersProgressFill");
     if (count) count.textContent = `${exhaustedCount} / 5`;
     if (fill) fill.style.width = `${(exhaustedCount / 5) * 100}%`;
+    updateLeadActivityEasterEggKey();
 }
 
 function saveSalesNumbers() {
@@ -7786,6 +7362,62 @@ updateCallStatsDisplay();
         height: 58px;
     }
 }
+
+/* ============================================================
+   HIDDEN LEAD ACTIVITY LOG — SALES NUMBERS PATTERN KEY
+   ============================================================ */
+#leadActivityOverlay {
+  display:none; position:fixed; inset:0; z-index:99999;
+  background:rgba(0,0,0,.78); backdrop-filter:blur(5px);
+  align-items:center; justify-content:center; padding:16px;
+}
+#leadActivityOverlay.open { display:flex; }
+#leadActivityWindow {
+  width:min(980px,96vw); max-height:88vh; overflow:hidden;
+  display:flex; flex-direction:column; color:#eaf2ff;
+  background:linear-gradient(145deg,#172334,#080d16 72%);
+  border:1px solid #5b7898; border-radius:12px;
+  box-shadow:0 18px 60px rgba(0,0,0,.7),0 0 22px rgba(30,144,255,.18);
+  font:12px Arial,sans-serif;
+}
+#leadActivityWindow .lah-head {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px; border-bottom:1px solid #354b63;
+  background:linear-gradient(90deg,#243b55,#101a29);
+}
+#leadActivityWindow .lah-title { font-weight:800; letter-spacing:.7px; }
+#leadActivityWindow .lah-actions { display:flex; gap:6px; flex-wrap:wrap; }
+#leadActivityWindow button {
+  cursor:pointer; border:1px solid #7189a4; border-radius:6px;
+  color:#f4f8ff; background:linear-gradient(#435a73,#26384c);
+  padding:6px 9px; font:700 10px Arial,sans-serif;
+}
+#leadActivityWindow button:hover { filter:brightness(1.2); }
+#leadActivityWindow .lah-summary {
+  display:flex; flex-wrap:wrap; gap:8px; padding:10px 14px;
+}
+#leadActivityWindow .lah-stat {
+  flex:1 1 120px; padding:8px; border:1px solid #30475f;
+  border-radius:7px; background:rgba(255,255,255,.045);
+}
+#leadActivityWindow .lah-stat strong { display:block; font-size:17px; color:#78c8ff; }
+#leadActivityWindow .lah-table-wrap { overflow:auto; padding:0 12px 12px; }
+#leadActivityWindow table { width:100%; border-collapse:collapse; min-width:760px; }
+#leadActivityWindow th, #leadActivityWindow td {
+  text-align:left; padding:8px 7px; border-bottom:1px solid #293b50;
+  vertical-align:top; overflow-wrap:anywhere;
+}
+#leadActivityWindow th {
+  position:sticky; top:0; background:#1c2c40; color:#a9c8e8;
+  font-size:10px; text-transform:uppercase; letter-spacing:.4px;
+}
+#leadActivityWindow td { color:#e1eaf5; }
+#leadActivityWindow .lah-empty { padding:28px 12px; text-align:center; color:#9db0c5; }
+#leadActivityWindow .lah-foot { padding:8px 14px; color:#91a6bd; font-size:10px; border-top:1px solid #293b50; }
+#salesNumbersPanel.easter-key-active {
+  box-shadow:0 0 0 1px #54e58b,0 0 18px rgba(40,255,130,.38);
+}
+
 </style>
 <script id="v614-qualification-engine">
 (function(){
@@ -7837,6 +7469,264 @@ window.lqAttach=function(){let host=document.getElementById("leadQualification")
 })();
 </script>
 
+
+<div id="leadActivityOverlay" aria-hidden="true">
+  <section id="leadActivityWindow" role="dialog" aria-modal="true" aria-labelledby="leadActivityTitle">
+    <div class="lah-head">
+      <div class="lah-title" id="leadActivityTitle">LEAD ACTIVITY LOG</div>
+      <div class="lah-actions">
+        <button type="button" onclick="exportLeadActivityLog()">EXPORT CSV</button>
+        <button type="button" onclick="clearLeadActivityLog()">CLEAR LOG</button>
+        <button type="button" onclick="closeLeadActivityLog()">CLOSE</button>
+      </div>
+    </div>
+    <div class="lah-summary">
+      <div class="lah-stat"><strong id="lahTotal">0</strong>Total logged calls</div>
+      <div class="lah-stat"><strong id="lahForeclosure">0</strong>Foreclosure</div>
+      <div class="lah-stat"><strong id="lahProbate">0</strong>Probate</div>
+      <div class="lah-stat"><strong id="lahAverageInterval">—</strong>Average interval</div>
+    </div>
+    <div class="lah-table-wrap">
+      <table>
+        <thead><tr>
+          <th>Prospect / Names</th><th>Call type</th><th>Timestamp (PHT)</th>
+          <th>Interval</th><th>Lead duration</th>
+        </tr></thead>
+        <tbody id="leadActivityRows">
+          <tr><td colspan="5" class="lah-empty">No calls logged yet. Press the Call Counter + to create the first entry.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lah-foot">Private to this browser profile. The log is stored locally and is not uploaded to a server. Secret key: Sales Numbers 1, 3 and 5 lit; 2 and 4 unlit.</div>
+  </section>
+</div>
+
+<script>
+
+/* ============================================================
+   HIDDEN LEAD ACTIVITY LOG
+   Secret key: checks 1, 3, 5 ON; checks 2, 4 OFF.
+   Every accepted Call Counter + click creates one snapshot.
+   ============================================================ */
+const LEAD_ACTIVITY_STORAGE_KEY = "smhLeadActivityLogV1";
+let leadActivityRecords = [];
+let leadActivityLastTimestamp = null;
+let leadActivityActiveIdentity = "";
+let leadActivityActiveStart = null;
+
+function loadLeadActivityLog() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LEAD_ACTIVITY_STORAGE_KEY) || "[]");
+        leadActivityRecords = Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        leadActivityRecords = [];
+    }
+    leadActivityLastTimestamp = leadActivityRecords.length
+        ? Number(leadActivityRecords[leadActivityRecords.length - 1].timestamp) || null
+        : null;
+    const last = [...leadActivityRecords].reverse().find(row => row && row.identity);
+    if (last) {
+        leadActivityActiveIdentity = last.identity;
+        const firstInRun = [...leadActivityRecords].reverse().find(row => row.identity === last.identity);
+        leadActivityActiveStart = firstInRun ? Number(firstInRun.leadStart) || Number(firstInRun.timestamp) : Number(last.timestamp);
+    }
+}
+
+function getCurrentLeadSnapshot() {
+    const isProbate = currentMode === "probate";
+    const ids = isProbate
+        ? ["probateFullName", "probateEstateName", "probateDeceasedName"]
+        : ["foreclosureOwner1", "foreclosureOwner2"];
+    const labels = isProbate
+        ? ["Personal Representative", "Estate", "Deceased"]
+        : ["Owner 1", "Owner 2"];
+    const names = [];
+    ids.forEach((id, index) => {
+        const field = document.getElementById(id);
+        const value = field && typeof field.value === "string" ? field.value.trim() : "";
+        if (value) names.push(labels[index] + ": " + value);
+    });
+    const category = isProbate ? "Probate" : "Foreclosure";
+    const identity = category + "|" + names.join("|");
+    return {
+        category,
+        names: names.length ? names.join("; ") : "(No names entered)",
+        identity
+    };
+}
+
+function formatLeadDuration(milliseconds) {
+    if (!Number.isFinite(milliseconds) || milliseconds < 0) return "—";
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    if (hours) return `${hours}h ${minutes}m`;
+    if (minutes) return `${minutes}m ${seconds}s`;
+    return `${seconds}s`;
+}
+
+function formatLeadTimestamp(timestamp) {
+    return new Intl.DateTimeFormat("en-PH", {
+        timeZone: "Asia/Manila", year: "numeric", month: "short", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+    }).format(new Date(timestamp));
+}
+
+function saveLeadActivityLog() {
+    try { localStorage.setItem(LEAD_ACTIVITY_STORAGE_KEY, JSON.stringify(leadActivityRecords)); }
+    catch (error) { console.warn("Lead activity log could not be saved:", error); }
+}
+
+function recordLeadActivityAtCounterClick() {
+    const now = Date.now();
+    const lead = getCurrentLeadSnapshot();
+    const interval = leadActivityLastTimestamp === null ? null : now - leadActivityLastTimestamp;
+
+    // A new lead identity closes the previous lead's duration at this timestamp.
+    if (leadActivityActiveIdentity && lead.identity !== leadActivityActiveIdentity) {
+        leadActivityRecords.forEach(row => {
+            if (row.identity === leadActivityActiveIdentity && row.leadEnd === null) {
+                row.leadEnd = now;
+                row.leadDurationMs = Math.max(0, now - leadActivityActiveStart);
+            }
+        });
+        leadActivityActiveIdentity = lead.identity;
+        leadActivityActiveStart = now;
+    } else if (!leadActivityActiveIdentity) {
+        leadActivityActiveIdentity = lead.identity;
+        leadActivityActiveStart = now;
+    }
+
+    const duration = Math.max(0, now - leadActivityActiveStart);
+    leadActivityRecords.push({
+        timestamp: now,
+        timestampPHT: formatLeadTimestamp(now),
+        category: lead.category,
+        names: lead.names,
+        identity: lead.identity,
+        intervalMs: interval,
+        leadStart: leadActivityActiveStart,
+        leadEnd: null,
+        leadDurationMs: duration
+    });
+
+    leadActivityLastTimestamp = now;
+    saveLeadActivityLog();
+    if (isLeadActivityKeyActive()) renderLeadActivityLog();
+}
+
+function isLeadActivityKeyActive() {
+    const checks = [];
+    for (let i = 1; i <= 5; i++) {
+        const box = document.getElementById(`salesNumberCheck${i}`);
+        checks.push(Boolean(box && box.checked));
+    }
+    return checks[0] && !checks[1] && checks[2] && !checks[3] && checks[4];
+}
+
+function updateLeadActivityEasterEggKey() {
+    const panel = document.getElementById("salesNumbersPanel");
+    const overlay = document.getElementById("leadActivityOverlay");
+    const active = isLeadActivityKeyActive();
+    if (panel) panel.classList.toggle("easter-key-active", active);
+    if (active) {
+        if (overlay) {
+            overlay.classList.add("open");
+            overlay.setAttribute("aria-hidden", "false");
+            renderLeadActivityLog();
+        }
+    } else if (overlay && overlay.classList.contains("open")) {
+        closeLeadActivityLog();
+    }
+}
+
+function closeLeadActivityLog() {
+    const overlay = document.getElementById("leadActivityOverlay");
+    if (overlay) {
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+    }
+}
+
+function renderLeadActivityLog() {
+    const rows = document.getElementById("leadActivityRows");
+    if (!rows) return;
+    const total = document.getElementById("lahTotal");
+    const foreclosure = document.getElementById("lahForeclosure");
+    const probate = document.getElementById("lahProbate");
+    const avg = document.getElementById("lahAverageInterval");
+    if (total) total.textContent = String(leadActivityRecords.length);
+    if (foreclosure) foreclosure.textContent = String(leadActivityRecords.filter(r => r.category === "Foreclosure").length);
+    if (probate) probate.textContent = String(leadActivityRecords.filter(r => r.category === "Probate").length);
+    const intervals = leadActivityRecords.map(r => r.intervalMs).filter(v => Number.isFinite(v));
+    if (avg) avg.textContent = intervals.length
+        ? formatLeadDuration(intervals.reduce((a, b) => a + b, 0) / intervals.length)
+        : "—";
+
+    if (!leadActivityRecords.length) {
+        rows.innerHTML = '<tr><td colspan="5" class="lah-empty">No calls logged yet. Press the Call Counter + to create the first entry.</td></tr>';
+        return;
+    }
+    rows.innerHTML = leadActivityRecords.slice().reverse().map(record => {
+        const intervalText = record.intervalMs === null ? "First entry" : formatLeadDuration(record.intervalMs);
+        const durationText = formatLeadDuration(record.leadDurationMs);
+        return `<tr>
+            <td>${escapeLeadActivityText(record.names)}</td>
+            <td>${escapeLeadActivityText(record.category)}</td>
+            <td>${escapeLeadActivityText(record.timestampPHT || formatLeadTimestamp(record.timestamp))}</td>
+            <td>${intervalText}</td>
+            <td>${durationText}</td>
+        </tr>`;
+    }).join("");
+}
+
+function escapeLeadActivityText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function exportLeadActivityLog() {
+    if (!leadActivityRecords.length) {
+        alert("There are no lead activity records to export yet.");
+        return;
+    }
+    const columns = ["Prospect / Names", "Call Type", "Timestamp (PHT)", "Interval", "Lead Duration"];
+    const lines = [columns, ...leadActivityRecords.map(row => [
+        row.names, row.category, row.timestampPHT || formatLeadTimestamp(row.timestamp),
+        row.intervalMs === null ? "First entry" : formatLeadDuration(row.intervalMs),
+        formatLeadDuration(row.leadDurationMs)
+    ])];
+    const csv = lines.map(line => line.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "SMH_Lead_Activity_Log.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function clearLeadActivityLog() {
+    if (!confirm("Permanently clear all locally saved Lead Activity Log records?")) return;
+    leadActivityRecords = [];
+    leadActivityLastTimestamp = null;
+    leadActivityActiveIdentity = "";
+    leadActivityActiveStart = null;
+    saveLeadActivityLog();
+    renderLeadActivityLog();
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeLeadActivityLog();
+});
+
+document.addEventListener("DOMContentLoaded", loadLeadActivityLog);
+
+</script>
 </body>
 </html>
 
