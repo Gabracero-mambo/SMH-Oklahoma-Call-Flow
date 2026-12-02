@@ -2740,6 +2740,41 @@
 .counter-value:focus-visible{outline:2px solid #2563eb;outline-offset:3px;}
 </style>
 
+<style id="v6-21-preprobate-navigation-layout">
+/* Keep the third workflow beside the established call-flow controls without
+   letting the manual dial counter cover it. */
+@media (min-width: 901px) {
+  .left-panel #preProbateMode {
+    position: fixed !important;
+    left: calc(50vw - 440px) !important;
+    right: auto !important;
+    top: 132px !important;
+    width: 130px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    z-index: 1001 !important;
+  }
+  .left-panel .counter-panel { top: 202px !important; }
+}
+@media (max-width: 900px) {
+  .left-panel #preProbateMode {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    width: 145px !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 6px auto !important;
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -2883,12 +2918,20 @@
             FORECLOSURE
         </button>
 
-        <button
+<button
             id="probateMode"
             class="mode-button"
             onclick="switchMode('probate')"
         >
             PROBATE
+        </button>
+
+<button
+            id="preProbateMode"
+            class="mode-button"
+            onclick="switchMode('preprobate')"
+        >
+            FORECLOSURE / PRE-PROBATE
         </button>
 
         <div class="counter-panel">
@@ -4195,6 +4238,359 @@ const probateFlow = {
 };
 
 
+const preProbateResponseInstruction = "Select the response shown in the call flow.";
+
+const preProbateFlow = {
+    opening: {
+        script: () => {
+            const i = getProbateInfo();
+            return `Hi, ${i.firstName},\n\n(wait)\n\nHey my name is {Caller Name}, I'm with SMH Oklahoma. I’m reaching out to you regarding the estate of ${i.deceasedName}. It’s my understanding you are one of the family members, is that correct?`;
+        },
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Not Interested", next: "notInterested" },
+            { text: "Yes - Correct Person", next: "correctPerson" },
+            { text: "No - Wrong Person", next: "wrongPerson" },
+            { text: "Voicemail / No answer", next: "voicemail" }
+        ]
+    },
+
+    notInterested: {
+        script: "I’m sorry, you’re not interested in what exactly? I haven’t told you why I called.\n\nAwesome! My company assists a lot of families here in town with foreclosures and probates when they’re needing to sell. We wanted to check to see what your plans are for the home and the foreclosure?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Handled / Covered, Not Interested", next: "handled" },
+            { text: "Unsure", next: "unsure" },
+            { text: "Need to sell / will be for sale", next: "needToSell" },
+            { text: "We’re not selling.", next: "notSelling" },
+            { text: "Not a good time to talk.", next: "notGoodTime" }
+        ]
+    },
+
+    wrongPerson: {
+        script: () => {
+            const i = getProbateInfo();
+            return `Oh I apologize, I’m looking for ${i.firstName} regarding ${i.deceasedName} do you know them or do I have the wrong number?`;
+        },
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes, I know them", next: "thirdParty" },
+            { text: "Wrong Number / Don’t know them", next: "wrongNumber" }
+        ]
+    },
+
+    thirdParty: {
+        script: "Are you also a good person to discuss details regarding the estate?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "correctPerson" },
+            { text: "No", next: "thirdPartyNo" }
+        ]
+    },
+
+    thirdPartyNo: {
+        script: "Try to get contact info for who were looking for and end call",
+        instruction: "",
+        buttons: []
+    },
+
+    wrongNumber: {
+        script: "I apologize for the inconvenience. Thank you for your time.",
+        instruction: "",
+        buttons: []
+    },
+
+    voicemail: {
+        script: () => {
+            const i = getProbateInfo();
+            return `Hey ${i.firstName}, this is {Caller Name} with SMH Oklahoma. I’m reaching out to you regarding the estate of ${i.deceasedName}. Could you please give me a call back when you have a moment? Thank you`;
+        },
+        instruction: "",
+        buttons: []
+    },
+
+    correctPerson: {
+        script: "Awesome! My company assists a lot of families here in town with foreclosures and probates when they’re needing to sell. We wanted to check to see what your plans are for the home and the foreclosure?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Handled / Covered, Not Interested", next: "handled" },
+            { text: "Unsure", next: "unsure" },
+            { text: "Need to sell / will be for sale", next: "needToSell" },
+            { text: "We’re not selling.", next: "notSelling" },
+            { text: "Not a good time to talk.", next: "notGoodTime" }
+        ]
+    },
+
+    notSelling: {
+        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
+        instruction: "",
+        buttons: []
+    },
+
+    notGoodTime: {
+        script: "I completely understand. Before we hop off the call, when is a better time to reach you?\n\nAwesome, I’ll check back with you later &/ Thank you for your time, have a great day.",
+        instruction: "",
+        buttons: []
+    },
+
+    handled: {
+        script: "That’s great to hear. Just to be clear, you’re saying you already sold the property?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes -- It’s Sold", next: "soldClarify" },
+            { text: "No -- We’re not selling", next: "handledNotSelling" },
+            { text: "We already have a realtor", next: "realtor" },
+            { text: "We already have an attorney", next: "attorney" },
+            { text: "No -- other reason", next: "otherReason" }
+        ]
+    },
+
+    handledNotSelling: {
+        script: "Okay got it. I appreciate you taking my call today. I hope you have a wonderful day.",
+        instruction: "",
+        buttons: []
+    },
+
+    soldClarify: {
+        script: "Okay gotcha. Just to be clear, you’ve already signed a contract, or have you just received an offer?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "(Has a contract)", next: "hasContract" },
+            { text: "(received an offer)", next: "receivedOffer" }
+        ]
+    },
+
+    hasContract: {
+        script: "I’m so glad to hear you got it contracted for sale. Would it be okay if we checked back with you to make sure that sale goes through without issues?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "closingDate" },
+            { text: "No", next: "contractClose" }
+        ]
+    },
+
+    closingDate: {
+        script: "When is it supposed to be closing?\n\nAwesome. We’ll touch base with you around that time to make sure it all worked out. I appreciate your time today - Have a great day!",
+        instruction: "",
+        buttons: []
+    },
+
+    receivedOffer: {
+        script: "Okay got it. Would you be open to receiving another offer to make sure you’re getting the best price and terms?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "qualifying" },
+            { text: "No", next: "contractClose" }
+        ]
+    },
+
+    contractClose: {
+        script: "Okay understood. Well I appreciate your time and I hope you have a great rest of your day.",
+        instruction: "",
+        buttons: []
+    },
+
+    realtor: {
+        script: "Oh got it. We are a licensed real estate firm as well. Have you already hired them or are you still in the process of selecting a realtor?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "We’ve already hired them.", next: "realtorHired" },
+            { text: "We’re still deciding.", next: "realtorStillDeciding" }
+        ]
+    },
+
+    realtorHired: {
+        script: "Perfect, sounds like you’re in good hands. Thank you for your time today. I hope you have a great rest of your day.",
+        instruction: "",
+        buttons: []
+    },
+
+    realtorStillDeciding: {
+        script: "Perfect. We would certainly love the opportunity to represent you if you’re still interviewing agents. Would it be okay if our owner Zach reached out to you to see if we may be a good fit to serve your needs?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "realtorYes" },
+            { text: "No", next: "realtorNo" }
+        ]
+    },
+
+    realtorYes: {
+        script: "Awesome, what’s your availability look like the rest of the day?\n\nPerfect. I’m gonna pass along the details of our conversation to Zach and have him reach out. When we hop off the phone I’ll send you a text on his number. Is this the best number to reach out at?\n\nThank you so much for your time today. We will be in touch. Have a great day!",
+        instruction: "",
+        buttons: []
+    },
+
+    realtorNo: {
+        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
+        instruction: "",
+        buttons: []
+    },
+
+    attorney: {
+        script: "That’s great to hear. Just to be clear, we are not a law firm, we are a real estate firm. We help families with selling inheritance properties once the probate is finalized. We would like to make an offer on the property or to assist as your realtor if you’re planning to list the property. Do you already have a plan in place for the sale of the home?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "We’re not selling.", next: "attorneyNotSelling" },
+            { text: "No we don’t and we’re not ready.", next: "attorneyNotReady" },
+            { text: "Yes, I think we already have it sold.", next: "attorneySold" },
+            { text: "Oh, yes we are selling.", next: "attorneySelling" }
+        ]
+    },
+
+    attorneyNotSelling: {
+        script: "Got it. Well I appreciate you taking my call. I hope you have a wonderful day.",
+        instruction: "",
+        buttons: []
+    },
+
+    attorneyNotReady: {
+        script: "I completely understand. Probates are a ton of work, we get it, we work on them every day as well (haha, take a pause). If you don’t mind me asking, what all needs to happen in order for you to be ready to discuss the sale further?\n\nOkay great, and do you have an idea of the time-frame for that?\n\nOkay perfect. Well, we are very interested in the property. I’d like to keep in touch as things progress. Would it be okay if I reach back out in Blank days/weeks?\n\nOkay perfect. When we hop off the phone I’d like to send you a text with all of our information so that you have it. Is this the best number to text you at?\n\nGreat, I’ll get that sent over. Thank you so much for your time today, I’ll talk with you later.",
+        instruction: "",
+        buttons: []
+    },
+
+    attorneySold: {
+        script: "We would also be interested in making an offer. We make as-is cash investments in property. Could we also take a look and make an offer to make sure you’re getting the best deal available to you?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes, we’re interested or may be interested", next: "offerInterested" },
+            { text: "No", next: "offerNotToday" }
+        ]
+    },
+
+    attorneySelling: {
+        script: "We would also be interested in making an offer. We make as-is cash investments in property. Could we also take a look and make an offer to make sure you’re getting the best deal available to you?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes, we’re interested or may be interested", next: "offerInterested" },
+            { text: "No", next: "offerNotToday" }
+        ]
+    },
+
+    offerInterested: {
+        script: "Okay, perfect. I’ll pass along our call notes to our home specialist Zach and have him reach out to you. Is this the best number to reach you at and can we text you here?\n\nPerfect, when we hop off the call I’ll shoot you a text from his number with our information. When is the best time to reach you back today?\n\nAwesome. Thank you for your time today. We’ll be in touch.",
+        instruction: "",
+        buttons: []
+    },
+
+    offerNotToday: {
+        script: "Okay, I understand today may not be the best time. We would still be interested. Is there a better day this week where we could call to give you another offer?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "offerCallbackDay" },
+            { text: "No", next: "offerDeclined" }
+        ]
+    },
+
+    offerCallbackDay: {
+        script: "Awesome, what day works best to reach back out?",
+        instruction: "",
+        buttons: []
+    },
+
+    offerDeclined: {
+        script: "Okay, no worries. I appreciate your time today. I hope you have a great day.",
+        instruction: "",
+        buttons: []
+    },
+
+    otherReason: {
+        script: "Okay, got it. I understand today may not be the best time to discuss this. We would be interested in making an offer on the property in the future. Is there a better time I can reach out?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes", next: "otherReasonYes" },
+            { text: "No", next: "otherReasonNo" }
+        ]
+    },
+
+    otherReasonYes: {
+        script: "Awesome, is this the best number to reach you at and can we text you at this number?\n\nPerfect. I’m going to shoot you a text over with all of our information. I’ll talk with you soon!",
+        instruction: "",
+        buttons: []
+    },
+
+    otherReasonNo: {
+        script: "Okay, thank you for your time. I hope you have a great day.",
+        instruction: "",
+        buttons: []
+    },
+
+    needToSell: {
+        script: "Okay great. We would be very interested in taking a look at the property. Are you already accepting offers on the property?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "No, not yet", next: "needToSellNotReady" },
+            { text: "Yes I’m/we’re ready to accept/hear offers", next: "needToSellReady" }
+        ]
+    },
+
+    needToSellNotReady: {
+        script: "Okay gotcha. What all needs to happen in order for you to be ready to sell?\n\nOkay great, and do you have an idea of the time-frame for that?\n\nOkay perfect. Well, we are very interested in the property. I’d like to keep in touch as things progress. Would it be okay if we reach back out in Blank days/weeks?\n\nOkay perfect. I’ll pass along all of these notes to our home specialist Zach. When we hop off the phone I’d like to send you a text with all of our information so that you have it. Is this the best number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
+        instruction: "",
+        buttons: []
+    },
+
+    needToSellReady: {
+        script: "Okay great. Just so you’re aware our company both makes investments in properties and we are licensed realtors. We have a few options available to our clients and our home specialist Zach will be able to present those options to you. How can we go about seeing the property -- Is there a time today or tomorrow that works to meet?\n\nOkay great. I’ve got you scheduled with our home specialist Zach. He will be reaching out after our call to confirm the appointment and may have a few additional questions. Is this a good number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
+        instruction: "",
+        buttons: []
+    },
+
+    unsure: {
+        script: "I completely understand, there is a lot to figure out. If you don’t mind me asking, are you unsure because of how much needs done before you can sell or are you thinking about trying to save the property?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Wanting to save the property", next: "saveProperty" },
+            { text: "Unsure because of how much works needs to be done", next: "workNeeded" }
+        ]
+    },
+
+    saveProperty: {
+        script: "Okay I understand. I appreciate you talking with me. Just so you’re aware if you do decide to sell – Our company both makes investments in properties and we are licensed realtors. We even have a program where we partner with our clients and cover their repairs for on market sales to help them sell for more money. We have multiple options for whatever best serves our clients needs. Would it be okay if we keep in touch with you as things progress?\n\nOkay great. I’ll shoot you a text when we hop off the phone so that you have my information. Does 2-3 weeks work to check back in with you?\n\nGreat, I appreciate your time today. I hope you have a great rest of your day. I’ll talk with you later.",
+        instruction: "",
+        buttons: []
+    },
+
+    workNeeded: {
+        script: "I completely understand. Probates are a ton of work, we get it, we work on them every day. Just so you’re aware if you do decide to sell – Our company both makes investments in properties and we are licensed realtors. We have a few options available to our clients. We also facilitate estate sale and the whole probate process from start to finish. Do you have any interest in exploring our as is sales options to help handle some of this work load for you?",
+        instruction: preProbateResponseInstruction,
+        buttons: [
+            { text: "Yes, I’d be interested", next: "workNeededYes" },
+            { text: "No, not at this time", next: "workNeededNo" }
+        ]
+    },
+
+    workNeededYes: {
+        script: "Okay great. What I’m going to do is pass along our call notes to our home specialist Zach and have him reach out to you. What availability do you have for the rest of the day?\n\nPerfect, I’ll let him know. Also, just in case you guys miss each other what is generally the best time of day to reach you?\n\nPerfect, I’ll pass along our call notes and have our home specialist Zach reach out. Thank you for your time, I hope you have a great day.",
+        instruction: "",
+        buttons: []
+    },
+
+    workNeededNo: {
+        script: "Okay no worries. Would it be okay if I keep in touch with you as things progress?\n\nAwesome. I’ll shoot you a text when we hop off the phone so that you have my information. Does 2-3 weeks work to check back in with you?\n\nOkay great. Thank you so much for your time, I hope you have a great day. I’ll talk with you later.",
+        instruction: "",
+        buttons: []
+    },
+
+    qualifying: {
+        script: "Qualifying Questions / Set Appt",
+        instruction: "",
+        buttons: []
+    },
+
+    qualifyingQuestions: {
+        script: "Qualifying Questions / Set Appt",
+        instruction: "",
+        buttons: []
+    },
+
+    bookAppointment: {
+        script: "How can we go about seeing the property -- Is there a time today or tomorrow that works to meet?\n\nOkay great. I’ve got you scheduled with our home specialist Zach. He will be reaching out after our call to confirm the appointment and may have a few additional questions. Is this a good number to text you at?\n\nPerfect, I got it. *Prospect* when we hop off the phone I’m going to send you a text from the number Zach will be reaching out on that will have all of our information on it, so you have it. I really appreciate your time today, I hope you have a great rest of your day.",
+        instruction: "",
+        buttons: []
+    }
+};
+
 /* ============================================================
    APPLICATION STATE
    ============================================================ */
@@ -4486,9 +4882,9 @@ setInterval(rolloverCallStatsIfNeeded, 15000);
 
 function getActiveFlow() {
 
-    return currentMode === "foreclosure"
-        ? foreclosureFlow
-        : probateFlow;
+    if (currentMode === "foreclosure") return foreclosureFlow;
+    if (currentMode === "probate") return probateFlow;
+    return preProbateFlow;
 
 }
 
@@ -4520,6 +4916,13 @@ function switchMode(mode) {
         );
 
     document
+        .getElementById("preProbateMode")
+        .classList.toggle(
+            "active",
+            mode === "preprobate"
+        );
+
+    document
         .getElementById("foreclosureInfo")
         .style.display =
             mode === "foreclosure"
@@ -4529,7 +4932,7 @@ function switchMode(mode) {
     document
         .getElementById("probateInfo")
         .style.display =
-            mode === "probate"
+            mode === "probate" || mode === "preprobate"
                 ? "block"
                 : "none";
 
@@ -4538,7 +4941,9 @@ function switchMode(mode) {
         .textContent =
             mode === "foreclosure"
                 ? "Foreclosure Call Flow"
-                : "Probate Call Flow";
+                : mode === "probate"
+                    ? "Probate Call Flow"
+                    : "Foreclosure / Pre-Probate Call Flow";
 
     renderStep("opening");
 
@@ -4788,7 +5193,7 @@ function trackOpeningResponse(buttonText) {
             // through the + control on the manual call counter.
             callStats.foreclosure.voicemail++;
         }
-    } else {
+    } else if (currentMode === "probate") {
         if (text.includes("correct person")) callStats.probate.yes++;
         else if (text.includes("wrong person")) callStats.probate.no++;
         else if (text.includes("voicemail") || text.includes("no answer")) callStats.probate.voicemail++;
