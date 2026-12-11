@@ -4954,6 +4954,16 @@ function switchMode(mode) {
    RENDER CURRENT STEP
    ============================================================ */
 
+function getCallerFirstName() {
+    const fullName = String(window.SMHCallerName || "").trim();
+    return fullName ? fullName.split(/\\s+/)[0] : "{Caller Name}";
+}
+
+function formatCallScript(script) {
+    return String(script == null ? "" : script)
+        .replace(/\\{Caller Name\\}/g, getCallerFirstName());
+}
+
 function renderStep(stepName) {
 
     const activeFlow =
@@ -4991,7 +5001,7 @@ function renderStep(stepName) {
 
     document
         .getElementById("scriptText")
-        .textContent = script;
+        .textContent = formatCallScript(script);
 
 
     /* INSTRUCTION */
@@ -5168,7 +5178,7 @@ function refreshScript() {
 
     document
         .getElementById("scriptText")
-        .textContent = script;
+        .textContent = formatCallScript(script);
 
 }
 
@@ -6008,7 +6018,7 @@ const smhKnowledgeBaseEntries = [
     "category": "Follow-up Text",
     "title": "Post-call follow-up text and company contact details",
     "keywords": "text message follow up main line phone number Zach contact signature address website George Gonzalez",
-    "answer": "Hey [name], it was great speaking with you. This is our main line and best contact number to reach us back at. I’m passing our conversation along to our home specialist, Zach. We’ll keep in touch with you as things progress. Have a great day!\n\nGeorge Gonzalez\nSell My Home Oklahoma\n11900 North Penn Ave Suite A-10\nOklahoma City, Oklahoma 73120\nhttps://sellmyhomeoklahoma.com/"
+    "answer": "Hi [Prospect Name]! It was a pleasure speaking with you today.\n\nThis is my direct line and the best number to reach me at. Feel free to call or text anytime if you have questions or need anything.\n\nI'll be sure to stay in touch and keep you updated as things progress. Looking forward to staying connected!\n\nHave a wonderful day!\n\n{Caller Name}\nSell My Home Oklahoma\n11900 North Penn Ave, Suite A-10\nOklahoma City, Oklahoma 73120\nhttps://sellmyhomeoklahoma.com/"
   },
   {
     "category": "Foreclosure & Mortgage",
@@ -6291,6 +6301,39 @@ function armKnowledgeBaseAutoHome() {
  if (knowledgeBaseAutoHomeTimer) clearTimeout(knowledgeBaseAutoHomeTimer);
  knowledgeBaseAutoHomeTimer = setTimeout(returnKnowledgeBaseToHome, 10 * 60 * 1000);
 }
+function getKnowledgeBaseDisplayAnswer(entry) {
+ const raw = String(entry && entry.answer || "");
+ if (entry && entry.title === "Post-call follow-up text and company contact details") {
+   let prospectName = "";
+   if (currentMode === "foreclosure") {
+     const field = document.getElementById("foreclosureOwner1");
+     prospectName = field ? field.value.trim() : "";
+   } else {
+     const field = document.getElementById("probateFullName");
+     prospectName = field ? field.value.trim() : "";
+   }
+   prospectName = prospectName.split(/\\s+/)[0] || "";
+   if (!prospectName) prospectName = "there";
+   const callerName = (window.SMHCallerName || "").trim() || "{Caller Name}";
+   return raw
+     .replace(/\[Prospect Name\]/g, prospectName)
+     .replace(/\{Caller Name\}/g, callerName);
+ }
+ return raw;
+}
+
+function refreshVisibleFollowUpText() {
+ const title = "Post-call follow-up text and company contact details";
+ document.querySelectorAll(".kb-result").forEach(card => {
+   const button = card.querySelector(".kb-result-title");
+   const text = card.querySelector(".kb-result-answer-text");
+   if (button && text && button.textContent.includes(title)) {
+     const entry = smhKnowledgeBaseEntries.find(item => item.title === title);
+     if (entry) text.textContent = getKnowledgeBaseDisplayAnswer(entry);
+   }
+ });
+}
+
 function renderKnowledgeBaseResults() {
  const input = document.getElementById("knowledgeBaseSearch");
  const results = document.getElementById("knowledgeBaseResults");
@@ -6309,7 +6352,10 @@ function renderKnowledgeBaseResults() {
    title.appendChild(document.createTextNode(entry.title));
    const category = document.createElement("span"); category.className = "kb-result-category"; category.textContent = entry.category; title.appendChild(category);
    const answer = document.createElement("div"); answer.className = "kb-result-answer";
-   const answerText = document.createElement("div"); answerText.textContent = entry.answer; answer.appendChild(answerText);
+   const answerText = document.createElement("div");
+   answerText.className = "kb-result-answer-text";
+   answerText.textContent = getKnowledgeBaseDisplayAnswer(entry);
+   answer.appendChild(answerText);
    if (Array.isArray(entry.followUps) && entry.followUps.length) {
      const followUps = document.createElement("div"); followUps.className = "kb-followups";
      const followUpsHeading = document.createElement("div"); followUpsHeading.className = "kb-followups-heading"; followUpsHeading.textContent = "FOLLOW-UP QUESTIONS"; followUps.appendChild(followUpsHeading);
@@ -6334,6 +6380,13 @@ function renderKnowledgeBaseResults() {
  });
 }
 function initializeKnowledgeBase() {
+ ["foreclosureOwner1", "probateFullName"].forEach(id => {
+   const field = document.getElementById(id);
+   if (field && !field.dataset.followUpNameBound) {
+     field.addEventListener("input", refreshVisibleFollowUpText);
+     field.dataset.followUpNameBound = "true";
+   }
+ });
  const input = document.getElementById("knowledgeBaseSearch");
  const clear = document.getElementById("knowledgeBaseClear");
  if (input && !input.dataset.kbInitialized) {
