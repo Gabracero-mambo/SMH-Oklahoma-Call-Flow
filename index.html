@@ -7689,21 +7689,22 @@ updateCallStatsDisplay();
  function applyCallerName(name){
   callerName=name.trim();
   window.SMHCallerName=callerName;
+  const callerFirstName=callerName.split(/\s+/)[0]||'';
   document.querySelectorAll('#pafCallerName').forEach(el=>{el.value=callerName;});
   function replaceTokens(root){
    if(!root)return;
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-   nodes.forEach(node=>{if(node.nodeValue&&node.nodeValue.includes('{Caller Name}'))node.nodeValue=node.nodeValue.replace(/\{Caller Name\}/g,callerName);});
-   root.querySelectorAll&&root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(el.placeholder.includes('{Caller Name}'))el.placeholder=el.placeholder.replace(/\{Caller Name\}/g,callerName);});
+   nodes.forEach(node=>{if(node.nodeValue&&node.nodeValue.includes('{Caller Name}'))node.nodeValue=node.nodeValue.replace(/\{Caller Name\}/g,callerFirstName);});
+   root.querySelectorAll&&root.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el=>{if(el.placeholder.includes('{Caller Name}'))el.placeholder=el.placeholder.replace(/\{Caller Name\}/g,callerFirstName);});
   }
   replaceTokens(document.body);
   // Scripts are rendered dynamically; replace the token whenever new script text appears.
   if(!window.__smhCallerNameObserver){
    window.__smhCallerNameObserver=new MutationObserver(records=>{
     records.forEach(record=>{
-     if(record.type==='characterData'&&record.target.nodeValue&&record.target.nodeValue.includes('{Caller Name}'))record.target.nodeValue=record.target.nodeValue.replace(/\{Caller Name\}/g,window.SMHCallerName||'');
-     record.addedNodes&&record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){if(node.nodeValue.includes('{Caller Name}'))node.nodeValue=node.nodeValue.replace(/\{Caller Name\}/g,window.SMHCallerName||'');}else if(node.nodeType===Node.ELEMENT_NODE)replaceTokens(node);});
+     if(record.type==='characterData'&&record.target.nodeValue&&record.target.nodeValue.includes('{Caller Name}'))record.target.nodeValue=record.target.nodeValue.replace(/\{Caller Name\}/g,(window.SMHCallerName||'').trim().split(/\s+/)[0]||'');
+     record.addedNodes&&record.addedNodes.forEach(node=>{if(node.nodeType===Node.TEXT_NODE){if(node.nodeValue.includes('{Caller Name}'))node.nodeValue=node.nodeValue.replace(/\{Caller Name\}/g,(window.SMHCallerName||'').trim().split(/\s+/)[0]||'');}else if(node.nodeType===Node.ELEMENT_NODE)replaceTokens(node);});
     });
    });
    window.__smhCallerNameObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
