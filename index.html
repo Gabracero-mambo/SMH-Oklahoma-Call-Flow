@@ -6312,7 +6312,7 @@ function getKnowledgeBaseDisplayAnswer(entry) {
      const field = document.getElementById("probateFullName");
      prospectName = field ? field.value.trim() : "";
    }
-   prospectName = prospectName.split(/\\s+/)[0] || "";
+   prospectName = prospectName.trim().split(/\s+/)[0] || "";
    if (!prospectName) prospectName = "there";
    const callerName = (window.SMHCallerName || "").trim() || "{Caller Name}";
    return raw
